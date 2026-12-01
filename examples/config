@@ -20,7 +20,7 @@ default_agent = claude
 # graphical display.
 tmux = auto
 
-# Teardown saves these gitignored paths into the main checkout's tmp/salvage/
+# Teardown saves these gitignored paths into the main checkout's .scratch/salvage/
 # before a tree is removed, and the preview flags them.
 # salvage_keep = HANDOFF.md tmp
 # salvage = off

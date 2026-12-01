@@ -186,7 +186,7 @@ Removing a worktree deletes three kinds of work that exist nowhere else: uncommi
 2. Your `pre_remove` hook runs, if you set one, and a nonzero exit refuses the removal, naming `rm -f` to override it. Then a locked tree is refused, with the `rm -f` command to unlock it.
 3. A tree with commits no remote has is refused. Push first.
 4. You confirm.
-5. The salvage step copies gitignored files worth keeping into the main checkout's `tmp/salvage/<tree>-<time>/`. Those are the paths in your `salvage_keep` setting, plus any `.worktreeinclude` file whose copy in the tree differs from the main checkout's. Each salvage folder has a `SALVAGE.txt` that says how to restore what it holds.
+5. The salvage step copies gitignored files worth keeping into the main checkout's `.scratch/salvage/<tree>-<time>/`. Those are the paths in your `salvage_keep` setting, plus any `.worktreeinclude` file whose copy in the tree differs from the main checkout's. Each salvage folder has a `SALVAGE.txt` that says how to restore what it holds.
 6. git removes the tree, then its tmux session is killed, then your `post_remove` hook runs. Removal comes first because it is the step that can fail; the other two cannot be undone.
 
 The branch is never deleted. The `git branch -d` command is printed for you to run once you are sure it merged.

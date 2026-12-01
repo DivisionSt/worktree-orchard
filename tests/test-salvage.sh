@@ -41,7 +41,7 @@ has() { case "$2" in *"$3"*) ok "$1" ;; *) bad "$1" "[$3] not in [$2]" ;; esac; 
 
 # salvage DIR [ARGS...]: run it from DIR; output in $WORK/out and $WORK/err.
 salvage() { local d=$1; shift; (cd "$d" && bash "$SRC" "$@") > "$WORK/out" 2> "$WORK/err"; }
-saved() { ls -d "$M"/tmp/salvage/"$1"-* 2>/dev/null | head -1; }
+saved() { ls -d "$M"/.scratch/salvage/"$1"-* 2>/dev/null | head -1; }
 
 # --- fixture: a remote, a main checkout, and one worktree per case ------------
 git init -q --bare "$WORK/remote.git"
@@ -75,6 +75,8 @@ tree ign
 printf 'handoff\n' > "$WORK/ign/HANDOFF.md"
 mkdir -p "$WORK/ign/tmp/deep"; printf 'note\n' > "$WORK/ign/tmp/deep/note.md"
 printf 'noise\n' > "$WORK/ign/build.log"
+# A salvage folder from before the move to .scratch/ stays where it is.
+mkdir -p "$M/tmp/salvage/old-1"; printf 'old\n' > "$M/tmp/salvage/old-1/SALVAGE.txt"
 salvage "$WORK/ign" --block
 check "gitignored files alone do not block removal" "$?" 0
 d=$(saved ign)
@@ -82,9 +84,10 @@ d=$(saved ign)
 [ -f "$d/files/tmp/deep/note.md" ] && ok "saves tmp/ with its paths" || bad "saves tmp/ with its paths" "$(ls -R "$d" 2>&1)"
 [ ! -e "$d/files/build.log" ] && ok "skips an ignored file not on the list" || bad "skips an ignored file not on the list" "build.log saved"
 [ ! -e "$d/files/.env" ] && ok "skips a .worktreeinclude file identical to main's" || bad "skips a .worktreeinclude file identical to main's" ".env saved"
-git -C "$M" check-ignore -q "tmp/salvage/x" && ok "the salvage directory is ignored in main" || bad "the salvage directory is ignored in main" "not ignored"
+git -C "$M" check-ignore -q ".scratch/salvage/x" && ok "the salvage directory is ignored in main" || bad "the salvage directory is ignored in main" "not ignored"
 [ -z "$(git -C "$M" status --porcelain)" ] && ok "main's git status stays clean" || bad "main's git status stays clean" "$(git -C "$M" status --porcelain)"
 has "SALVAGE.txt says where it came from" "$(cat "$d/SALVAGE.txt")" "Salvaged from $WORK/ign"
+check "an old tmp/salvage/ folder is left alone" "$(cat "$M/tmp/salvage/old-1/SALVAGE.txt" 2>&1)" "old"
 
 tree envchg
 printf 'KEY=changed\n' > "$WORK/envchg/.env"
@@ -141,14 +144,14 @@ git -C "$L" worktree add -q -b lt "$WORK/lt" 2>/dev/null
 git -C "$WORK/lt" commit -q --allow-empty -m more
 salvage "$WORK/lt" --block
 check "with no remote at all, commits are not called unpushed" "$?" 0
-L2=$(ls -d "$L"/tmp/salvage/* 2>/dev/null | head -1)
+L2=$(ls -d "$L"/.scratch/salvage/* 2>/dev/null | head -1)
 [ -z "$L2" ] && ok "and nothing is written" || bad "and nothing is written" "$L2"
 
 printf 'h\n' > "$WORK/lt/HANDOFF.md"
 printf 'HANDOFF.md\n' > "$L/.gitignore"; git -C "$L" add .gitignore; git -C "$L" commit -q -m ign
 git -C "$WORK/lt" merge -q main 2>/dev/null
 salvage "$WORK/lt"
-git -C "$L" check-ignore -q tmp/salvage/x && ok "excludes tmp/salvage/ where the repo does not ignore tmp/" || bad "excludes tmp/salvage/ where the repo does not ignore tmp/" "$(cat "$L/.git/info/exclude")"
+git -C "$L" check-ignore -q .scratch/salvage/x && ok "excludes .scratch/salvage/ where the repo does not ignore .scratch/" || bad "excludes .scratch/salvage/ where the repo does not ignore .scratch/" "$(cat "$L/.git/info/exclude")"
 [ -z "$(git -C "$L" status --porcelain)" ] && ok "so main stays clean there too" || bad "so main stays clean there too" "$(git -C "$L" status --porcelain)"
 
 # === the keep list comes from configuration =================================
