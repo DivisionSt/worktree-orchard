@@ -505,14 +505,16 @@ has "and names the -f way out" "$(cat "$WORK/err")" "worktree-orchard rm -f by-c
 # locked": git refused the removal itself and the -f hint never showed. CI's
 # runner hit it with this suite's ordinary list; the stand-in makes it certain
 # by passing real git output through, then lines no parser reads, and dying
-# as git does when nobody reads them.
+# as git does when nobody reads them. PAD_ARGS picks the git command it pads,
+# so the same stand-in serves the other pipelines that stop reading early.
 REAL_GIT=$(command -v git)
 mkdir -p "$WORK/longgit"
 cat > "$WORK/longgit/git" <<STUB
 #!/usr/bin/env bash
 "$REAL_GIT" "\$@"; rc=\$?
 case " \$* " in
-  *" worktree list --porcelain "*) awk 'BEGIN { for (i = 0; i < 4000; i++) printf "padding %060d\n", i }' || exit \$? ;;
+  *"\${PAD_ARGS:- worktree list --porcelain }"*)
+    awk 'BEGIN { for (i = 0; i < 4000; i++) printf "!! padding-%060d\n", i }' || exit \$? ;;
 esac
 exit \$rc
 STUB
@@ -625,6 +627,17 @@ ORCHARD_CONFIG="$WORK/conf-guard" run "$R" new quietguard --none
 ORCHARD_CONFIG="$WORK/conf-guard" ORCHARD_NO_HOOKS=1 STDIN_FILE="$WORK/yes" run "$R" rm quietguard
 [ ! -d "$R/.claude/worktrees/quietguard" ] && ok "ORCHARD_NO_HOOKS skips pre_remove too" || bad "ORCHARD_NO_HOOKS skips pre_remove too" "$(cat "$WORK/err")"
 case "$(cat "$WORK/err")" in *"unknown key"*) bad "hook.pre_remove is a known key" "$(cat "$WORK/err")" ;; *) ok "hook.pre_remove is a known key" ;; esac
+
+# The same race in the preview and in rm's warning. The preview stopped at the
+# status excerpt, so the last five commits never showed; rm with salvage off
+# died while sampling the ignored files, before its confirm, with no message.
+run "$R" new padded --none
+want=$(cd "$R" && orch --preview-row "tree:$R/.claude/worktrees/padded" 2>&1 | tail -1)
+got=$(cd "$R" && PAD_ARGS=" status -sb " PATH="$WORK/longgit:$PATH" orch --preview-row "tree:$R/.claude/worktrees/padded" 2>&1 | tail -1)
+check "a long git status still leaves the preview's commits" "$got" "$want"
+PAD_ARGS=" status --porcelain --ignored " PATH="$WORK/longgit:$PATH" STDIN_FILE="$WORK/no" run "$R" rm padded
+has "many ignored files still reach rm's confirm" "$(cat "$WORK/err")" "remove worktree padded at"
+STDIN_FILE="$WORK/yes" run "$R" rm padded
 
 # === invoked under another name, and the salvage subcommand ===================
 # A symlink named wt is how most people will shorten it. Messages follow the

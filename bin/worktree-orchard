@@ -1228,7 +1228,9 @@ preview_row() {  # $1 key
   local block; block=$(run_hook preview "$path" "$w" "$(hook_cache)" 2>/dev/null)
   [ -n "$block" ] && { echo; printf '%s\n' "$block"; }
   echo
-  git -C "$path" status -sb 2>/dev/null | head -20
+  # awk, not head: head quits after twenty lines, a long status then dies of
+  # SIGPIPE, and pipefail with set -e ended the preview here, before the commits.
+  git -C "$path" status -sb 2>/dev/null | awk 'NR <= 20'
   echo
   git -C "$path" log --oneline -5 2>/dev/null
 }
@@ -1656,7 +1658,9 @@ teardown_row() {  # $1 key  [$2 force: 1|0, from rm -f]
     ignored=$(git -C "$path" status --porcelain --ignored 2>/dev/null | sed -n 's/^!! //p' | grep -v '^\.claude/' || true)
     count=$(printf '%s\n' "$ignored" | grep -c . || true)
     if [ "$count" != 0 ]; then
-      sample=$(printf '%s\n' "$ignored" | head -4 | tr '\n' ' ')
+      # awk reads the whole list. head stopped after four, printf died writing
+      # the rest of a long one, and set -e ended rm here, before the confirm.
+      sample=$(printf '%s\n' "$ignored" | awk 'NR <= 4' | tr '\n' ' ')
       echo "$PROG: $name holds $count gitignored path(s) that removal destroys permanently:" >&2
       echo "    $sample" >&2
     fi
