@@ -11,6 +11,7 @@ I built worktree-orchard for my own daily use and published it in case it helps 
 3. Run `make test` and `make lint` (shellcheck at warning level). Both must pass.
 4. Keep it working on macOS's `/bin/bash`, which is bash 3.2: no associative arrays, `mapfile`, `${var,,}` or `local -n`. CI runs the suite under it.
 5. Keep each pull request to one change, and say in it why the change is needed.
+6. Leave your own machine out of it. CI's `privacy` check fails on home-folder paths, session links, personal email addresses and credentials, in the code, the commit messages and the pull request text alike.
 
 ## How are versions numbered?
 

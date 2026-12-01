@@ -6,9 +6,10 @@ BINS := worktree-orchard worktree-orchard-salvage
 test:
 	bash tests/test-worktree-orchard.sh bin/worktree-orchard
 	bash tests/test-salvage.sh bin/worktree-orchard-salvage
+	bash tests/test-privacy.sh .github/privacy-check.sh
 
 lint:
-	shellcheck -S warning bin/* tests/*.sh
+	shellcheck -S warning bin/* tests/*.sh .github/*.sh
 
 # Symlinks, so a git pull in this clone updates the installed copy.
 install:
