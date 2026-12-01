@@ -26,8 +26,10 @@ found=0
 report() { echo "$label:$1: $2" >&2; found=1; }
 
 # Generic rules, safe to publish. Each is "name<TAB>regex".
-# The home-path rule needs the path to start a word, so a test fixture such as
-# "$WORK/home/x" passes while "/home/alice/" or "`/Users/alice/`" does not.
+# The home-path rule needs the path to start a word, so a test fixture built
+# on a variable ($WORK followed by a home folder) passes while a real home
+# folder path, quoted or bare, does not. No example is spelled out here,
+# because this file is scanned too.
 TAB=$(printf '\t')
 RULES="home path${TAB}(^|[[:space:]\"'\`(=:<>])/(home|Users)/[A-Za-z0-9._-]+/
 Claude Code session link${TAB}claude\\.ai/code/session_

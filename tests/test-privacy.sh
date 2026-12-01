@@ -40,6 +40,7 @@ flags "private patterns ignore case" 'The Quiet Box' 'quiet box'
 
 # === what it leaves alone =====================================================
 passes "a test fixture path built on a variable" 'mkdir -p "$WORK/home/emdash/worktrees"'
+# shellcheck disable=SC2088  # the literal tilde is the sample under test
 passes "a home path written with a tilde" '~/.config/worktree-orchard/config'
 passes "a GitHub no-reply address" 'Co-Authored-By: Someone <123+someone@users.noreply.github.com>'
 passes "Claude's no-reply address" 'Co-Authored-By: Claude <noreply@anthropic.com>'
