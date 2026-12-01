@@ -727,10 +727,14 @@ collect() {
 # Claude Code locks a worktree for the life of its session, so this is the
 # ordinary state of any workspace worth tearing down, not an edge case.
 # Prints the lock reason if there is one; exit 0 means locked.
+# awk reads to the end rather than exiting at the match. Exiting early left git
+# writing into a closed pipe on a long list; git died of SIGPIPE, pipefail
+# made the pipeline fail, and a locked tree read as unlocked, so rm missed the
+# lock and rm -f never lifted it.
 worktree_locked() {  # $1 path  $2 root
   git -C "$2" worktree list --porcelain 2>/dev/null | awk -v want="$1" '
     /^worktree / { cur = substr($0, 10); next }
-    /^locked/    { if (cur == want) { print substr($0, 8); found = 1; exit } }
+    /^locked/    { if (cur == want && !found) { print substr($0, 8); found = 1 } }
     END { exit(found ? 0 : 1) }
   '
 }

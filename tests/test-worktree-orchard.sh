@@ -500,6 +500,25 @@ git -C "$R" worktree lock --reason "claude session 123" "$R/.claude/worktrees/by
 STDIN_FILE="$WORK/yes" run "$R" rm by-claude
 [ "$?" != 0 ] && [ -d "$R/.claude/worktrees/by-claude" ] && ok "rm refuses a locked tree" || bad "rm refuses a locked tree" "$(cat "$WORK/err")"
 has "and names the -f way out" "$(cat "$WORK/err")" "worktree-orchard rm -f by-claude"
+# A worktree list longer than a pipe holds. The lock check stopped reading at
+# the lock, git died writing the rest, and pipefail turned that into "not
+# locked": git refused the removal itself and the -f hint never showed. CI's
+# runner hit it with this suite's ordinary list; the stand-in makes it certain
+# by passing real git output through, then lines no parser reads, and dying
+# as git does when nobody reads them.
+REAL_GIT=$(command -v git)
+mkdir -p "$WORK/longgit"
+cat > "$WORK/longgit/git" <<STUB
+#!/usr/bin/env bash
+"$REAL_GIT" "\$@"; rc=\$?
+case " \$* " in
+  *" worktree list --porcelain "*) awk 'BEGIN { for (i = 0; i < 4000; i++) printf "padding %060d\n", i }' || exit \$? ;;
+esac
+exit \$rc
+STUB
+chmod +x "$WORK/longgit/git"
+PATH="$WORK/longgit:$PATH" STDIN_FILE="$WORK/yes" run "$R" rm by-claude
+has "a long worktree list still finds the lock" "$(cat "$WORK/err")" "worktree-orchard rm -f by-claude"
 STDIN_FILE="$WORK/yes" run "$R" rm -f by-claude
 [ ! -e "$R/.claude/worktrees/by-claude" ] && ok "rm -f unlocks and removes" || bad "rm -f unlocks and removes" "$(cat "$WORK/err")"
 
