@@ -1,0 +1,77 @@
+name: privacy
+
+# This repo is public, and so is everything around it: commit messages, issue
+# and pull request text, comments, and the logs of these runs. This check fails
+# when any of them would publish the maintainer's private setup. It cannot stop
+# an issue or comment from being posted, but the failed run flags it at once,
+# and a pull request cannot merge while its check is red.
+#
+# The generic rules live in .github/privacy-check.sh. The private names live in
+# the PRIVATE_PATTERNS secret, one regular expression per line, because a list
+# of them in a public file would publish them.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created, edited]
+  pull_request_review_comment:
+    types: [created, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  privacy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Scan for private details
+        env:
+          # Passed through the environment, never written into the script, so
+          # a title or body cannot run as shell.
+          PRIVATE_PATTERNS: ${{ secrets.PRIVATE_PATTERNS }}
+          EVENT: ${{ github.event_name }}
+          TITLE: ${{ github.event.pull_request.title || github.event.issue.title }}
+          BODY: ${{ github.event.comment.body || github.event.pull_request.body || github.event.issue.body }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+        run: |
+          check=.github/privacy-check.sh
+          rc=0
+          if [ -z "$PRIVATE_PATTERNS" ]; then
+            echo "::warning::PRIVATE_PATTERNS is not set, so only the generic rules ran."
+          fi
+
+          printf '%s\n%s\n' "$TITLE" "$BODY" | bash "$check" "$EVENT text" || rc=1
+
+          # Commits new in this push or pull request. Older history is not
+          # rescanned: it is public already, and a check that fails on it
+          # forever would teach everyone to ignore it.
+          range=""
+          case "$EVENT" in
+            pull_request) range="$PR_BASE..$PR_HEAD" ;;
+            push) case "$PUSH_BEFORE" in
+                    ""|0000000000000000000000000000000000000000) range="-1 $PUSH_AFTER" ;;
+                    *) range="$PUSH_BEFORE..$PUSH_AFTER" ;;
+                  esac ;;
+          esac
+          if [ -n "$range" ]; then
+            # Unquoted on purpose: "-1 <sha>" is two arguments.
+            git log --format='%an <%ae>%n%cn <%ce>%n%B' $range | bash "$check" "commit messages" || rc=1
+            # The whole tree, apart from the privacy tests, whose samples are
+            # leaks by design.
+            while IFS= read -r -d '' f; do
+              [ "$f" = tests/test-privacy.sh ] && continue
+              bash "$check" "$f" < "$f" || rc=1
+            done < <(git ls-files -z)
+          fi
+          exit "$rc"

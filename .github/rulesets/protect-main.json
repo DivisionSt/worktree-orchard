@@ -28,7 +28,8 @@
         "required_status_checks": [
           { "context": "lint", "integration_id": 15368 },
           { "context": "test (ubuntu-latest)", "integration_id": 15368 },
-          { "context": "test (macos-latest)", "integration_id": 15368 }
+          { "context": "test (macos-latest)", "integration_id": 15368 },
+          { "context": "privacy", "integration_id": 15368 }
         ]
       }
     }

@@ -17,3 +17,4 @@ Run both before every commit. The session-join section of the test suite needs a
 - Keep it bash 3.2 compatible: no associative arrays, `mapfile`, `${var,,}` or `local -n`. CI runs the suite under macOS's `/bin/bash`.
 - The comments record why each odd-looking choice was made, usually a bug the obvious version had. Keep that density when you change code.
 - The config file is parsed, never sourced. Keep it that way.
+- This repo is public, and so are its commit messages, issues, pull requests, comments and Actions logs. Write none of the maintainer's private setup into any of them: no machine paths, host or machine nicknames, private repo names or their internals, session links, or personal addresses. Describe a bug by what the tool did, not by the private system that hit it. The `privacy` check enforces this, with the private names held in a repository secret.
