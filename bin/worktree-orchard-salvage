@@ -7,7 +7,7 @@
 #
 # Removing a worktree deletes three kinds of work that exist nowhere else:
 # uncommitted changes, commits no remote has, and gitignored files. This copies
-# the three into <main checkout>/tmp/salvage/<tree>-<time>/ and pins unpushed
+# the three into <main checkout>/.scratch/salvage/<tree>-<time>/ and pins unpushed
 # commits under refs/salvage/ in the main repository, so gc cannot collect
 # them. It deletes nothing and pushes nothing.
 #
@@ -145,15 +145,20 @@ fi
 
 fail() { echo "$PROG: $1; do not remove $tree" >&2; exit 2; }
 
+# Salvage lives under .scratch/, where working files go, not the older tmp/.
+# Folders already saved under tmp/salvage/ stay there: SALVAGE.txt in each
+# names absolute restore paths, so moving them would break their instructions.
+salvage_dir=.scratch/salvage
+
 # The salvage directory must never be committable from the main checkout. Where
 # the repo does not already ignore it, the local-only exclude file does.
-if ! git -C "$main" check-ignore -q tmp/salvage/probe 2>/dev/null; then
-  mkdir -p "$common/info" && printf '/tmp/salvage/\n' >> "$common/info/exclude" \
-    || fail "could not exclude tmp/salvage/ in $main"
+if ! git -C "$main" check-ignore -q "$salvage_dir/probe" 2>/dev/null; then
+  mkdir -p "$common/info" && printf '/%s/\n' "$salvage_dir" >> "$common/info/exclude" \
+    || fail "could not exclude $salvage_dir/ in $main"
 fi
 
 stamp=$(date +%Y%m%d-%H%M%S)
-dest="$main/tmp/salvage/$name-$stamp"
+dest="$main/$salvage_dir/$name-$stamp"
 [ -e "$dest" ] && dest="$dest-$$"
 mkdir -p "$dest" || fail "could not create $dest"
 

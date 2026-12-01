@@ -532,7 +532,7 @@ run "$R" new sv --none
 printf 'handoff\n' > "$R/.claude/worktrees/sv/HANDOFF.md"
 ORCHARD_SALVAGE="$SALV" STDIN_FILE="$WORK/yes" run "$R" rm sv
 [ ! -e "$R/.claude/worktrees/sv" ] && ok "rm with salvage still removes a safe tree" || bad "rm with salvage still removes a safe tree" "$(cat "$WORK/err")"
-check "rm saves HANDOFF.md to the main checkout first" "$(cat "$R"/tmp/salvage/sv-*/files/HANDOFF.md 2>&1)" "handoff"
+check "rm saves HANDOFF.md to the main checkout first" "$(cat "$R"/.scratch/salvage/sv-*/files/HANDOFF.md 2>&1)" "handoff"
 run "$R" new sv2 --none
 git -C "$R/.claude/worktrees/sv2" commit -q --allow-empty -m "local only"
 ORCHARD_SALVAGE="$SALV" STDIN_FILE="$WORK/yes" run "$R" rm sv2

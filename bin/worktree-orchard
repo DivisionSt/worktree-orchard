@@ -229,7 +229,7 @@ Usage: $PROG [-C <path>] [options]
                      Code holds for the life of a session, and overrides a
                      pre_remove hook's refusal
   salvage            save what removing a worktree would destroy into the main
-                     checkout's tmp/salvage/. See: $PROG salvage --help
+                     checkout's .scratch/salvage/. See: $PROG salvage --help
 
 In the picker. It is modal, the way vi is: single keys act, and typing only
 filters once you ask for it with "/". Press ? at any time for the key map.
@@ -1633,7 +1633,7 @@ teardown_row() {  # $1 key  [$2 force: 1|0, from rm -f]
   # and the gitignored files a session would miss (salvage_keep, and changed
   # .worktreeinclude files). `git status --porcelain` says nothing about either.
   # Unpushed commits refuse here; the files are copied to the main checkout's
-  # tmp/salvage/ after the confirm. With salvage off, a warning stands in.
+  # .scratch/salvage/ after the confirm. With salvage off, a warning stands in.
   local salvage; salvage=$(salvage_cmd)
   if [ -n "$salvage" ]; then
     # Checked up front because bash 3.2 exits 1, not 127, for a missing
