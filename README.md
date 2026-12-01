@@ -32,7 +32,7 @@ It runs on macOS and Linux. CI runs the test suite on both, and on macOS's bash 
 ## How do I install it?
 
 ```bash
-git clone https://github.com/DivisionSt/worktree-orchard.git
+git clone https://github.com/radiel-studio/worktree-orchard.git
 cd worktree-orchard
 make install                 # symlinks into ~/.local/bin
 make install PREFIX=/usr/local   # or anywhere else
@@ -288,7 +288,7 @@ hook.preview = [ -f "$3/main" ] && printf 'main is at: %s\n' "$(cat "$3/main")"
 
 ## Does it pair with anything?
 
-[cmux-berth](https://github.com/DivisionSt/cmux-berth) opens the tmux sessions this tool creates on a remote machine as rows in the cmux sidebar on a Mac, grouped by repo. It relies on the same `<repo>_<worktree>` session naming, and it works on its own with any sessions named that way.
+[cmux-berth](https://github.com/radiel-studio/cmux-berth) opens the tmux sessions this tool creates on a remote machine as rows in the cmux sidebar on a Mac, grouped by repo. It relies on the same `<repo>_<worktree>` session naming, and it works on its own with any sessions named that way.
 
 ## How do I work on it?
 
@@ -301,13 +301,13 @@ The tests replace tmux, the agents and the shell with stand-ins that record thei
 
 ## How are versions numbered?
 
-With [semantic versioning](https://semver.org), released as git tags (`v0.1.0`) with notes on the [releases page](https://github.com/DivisionSt/worktree-orchard/releases). Install a tag rather than `main` if you want to choose when you take changes.
+With [semantic versioning](https://semver.org), released as git tags (`v0.1.0`) with notes on the [releases page](https://github.com/radiel-studio/worktree-orchard/releases). Install a tag rather than `main` if you want to choose when you take changes.
 
 The interface the version number protects is the commands, subcommands and flags; the config keys and what they mean; the `ORCHARD_*` environment variables; each hook's name, timing and arguments; the `<repo>_<name>` session naming; and the salvage script's options, exit codes and where it saves. A change that breaks any of those is a major version; a new feature is a minor version; a fix is a patch. While the major version is 0, a minor version may still break something, and its release notes say what.
 
 ## How do I report a problem or contribute?
 
-Bugs and ideas go in [issues](https://github.com/DivisionSt/worktree-orchard/issues). Security problems go through the private route in [SECURITY.md](SECURITY.md). [CONTRIBUTING.md](CONTRIBUTING.md) says what to expect from a pull request and what it has to pass.
+Bugs and ideas go in [issues](https://github.com/radiel-studio/worktree-orchard/issues). Security problems go through the private route in [SECURITY.md](SECURITY.md). [CONTRIBUTING.md](CONTRIBUTING.md) says what to expect from a pull request and what it has to pass.
 
 ## License
 
